@@ -67,6 +67,13 @@ def ubah_matkul(kode: str, data: MatkulIn):
             return DATA[i]
     raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus_matkul(kode: str):
+    for i, m in enumerate(DATA):
+        if m["kode"] == kode:
+            DATA.pop(i)
+            return Response(status_code=204)
+    raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 
 @app.get("/halo/{nama}")
 def halo(nama: str):

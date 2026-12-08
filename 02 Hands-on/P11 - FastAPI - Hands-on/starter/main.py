@@ -40,6 +40,32 @@ def detail_matkul(kode: str):
             return m
     raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")  # contoh: IF25-22014
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(data: MatkulIn):
+    if any(m["kode"] == data.kode for m in DATA):
+        raise HTTPException(status_code=409, detail=f"Kode {data.kode} sudah ada")
+    baru = data.model_dump()
+    DATA.append(baru)
+    return baru
+
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, data: MatkulIn):
+    for i, m in enumerate(DATA):
+        if m["kode"] == kode:
+            DATA[i] = data.model_dump()
+            return DATA[i]
+    raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 
 @app.get("/halo/{nama}")

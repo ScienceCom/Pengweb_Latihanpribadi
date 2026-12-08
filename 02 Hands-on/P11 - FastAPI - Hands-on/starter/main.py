@@ -1,9 +1,13 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
+from typing import Annotated
+
+A = 14
 
 app = FastAPI(title="API KRS")
 
+# TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -23,7 +27,11 @@ def beranda():
     return {"pesan": "API KRS berjalan"}
 
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
+@app.get("/matkul")
+def daftar_matkul(sks: int | None = None, batas: Annotated[int, Query(ge=1)] = A):
+    hasil = DATA if sks is None else [m for m in DATA if m["sks"] == sks]
+    return hasil[:batas]
+
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
-# TODO tingkat 3: CORSMiddleware untuk http://localhost:3000

@@ -10,5 +10,6 @@ class Matkul(Base):
     kode: Mapped[str] = mapped_column(String(12), unique=True)
     nama: Mapped[str] = mapped_column(Text)
     sks: Mapped[int]
+    deskripsi: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (CheckConstraint("sks BETWEEN 1 AND 6"),)
